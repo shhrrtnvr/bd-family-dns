@@ -1,0 +1,25 @@
+# Host networking on purpose: the resolver must see each home's real IP for
+# rate limiting, and Docker's UDP port mapping can hide it.
+services:
+  adguardhome:
+    image: adguard/adguardhome:v1.0.2
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./data/adguard/conf:/opt/adguardhome/conf
+      - ./data/adguard/work:/opt/adguardhome/work
+      - ../blocklist:/opt/adguardhome/work/userfilters:ro
+      - ./data/caddy:/certs:ro
+  caddy:
+    build:
+      context: .
+      dockerfile: Dockerfile.caddy
+    network_mode: host
+    restart: unless-stopped
+    env_file: ../project.env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./tls-local.caddy:/etc/caddy/tls-local.caddy:ro
+      - ./tls-cloudflare.caddy:/etc/caddy/tls-cloudflare.caddy:ro
+      - ../site:/srv/site:ro
+      - ./data/caddy:/data

@@ -1,0 +1,59 @@
+! Title: Bangladesh betting and gambling
+! Description: Betting brands advertised to Bangladeshi users, including the
+!   endless mirror domains (1xbet-bd, babu88q, krikya11...). Brand patterns
+!   catch new mirrors before anyone reports them.
+! Homepage: see README.md in this folder
+! Format: AdGuard DNS filtering syntax (works in AdGuard Home, AdGuard DNS,
+!   NextDNS, Blocky with regex support)
+!
+! Rules:
+! - Brand patterns (lines starting with /) must be distinctive. Every pattern
+!   is tested against the top 1 million websites before merging.
+! - Exact domains go under "Domains", one per line, as ||domain^
+! - Add a source (ad screenshot link, Facebook page, or the site's title) in
+!   your pull request, not in this file.
+
+! ===== Brand patterns =====
+! Each catches every mirror of one brand, e.g. /1xbet/ blocks
+! 1xbet-bangladesh.mobi and eg1xbet.com.
+/1xbet/
+/melbet/
+/babu88/
+/jeetbuzz/
+/krikya/
+/crickex/
+/mostbet/
+/betwinner/
+/marvelbet/
+/six6s/
+/jaya9/
+/betjili/
+/baji999/
+/bajilive/
+/bajibet/
+/megapari/
+/paripesa/
+/dafabet/
+/parimatch/
+/4rabet/
+/rajabets/
+/khela88/
+/jitabet/
+/nagad88/
+/bhaggo/
+/betvisa/
+/fun88/
+/22bet/
+! "linebet" alone also matches online-payment sites (onlinebetaal...), so it
+! must start a name part.
+/(^|[.-])linebet/
+! "mostplay" alone also matches mostplayer.com.
+/mostplay([^e]|$)/
+
+! ===== Domains =====
+! Brands whose names are too short or too common for a pattern.
+||baji.live^
+||1win.com^
+||1win.pro^
+||mostbet.bd^
+||linebet.com^

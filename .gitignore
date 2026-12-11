@@ -1,0 +1,5 @@
+project.env
+server/data/
+site/profile/*.mobileconfig
+site/config.js
+.shots/

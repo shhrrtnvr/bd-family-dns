@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>বাড়ির Wi-Fi রাউটারে চালু করুন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header><a class="home" href="/" data-fill="name">পরিবার সুরক্ষা</a><a class="back" href="/">← শুরুতে</a></header>
+<main>
+  <h1>বাড়ির Wi-Fi রাউটারে চালু করুন</h1>
+  <p class="lead">একবার করলে বাসার Wi-Fi-তে যুক্ত সব ফোন, ল্যাপটপ আর টিভি সুরক্ষিত হবে। ৫ মিনিট লাগে।</p>
+
+  <label for="brand"><strong>আপনার রাউটার কোন কোম্পানির?</strong> (রাউটারের গায়ে বা নিচের স্টিকারে লেখা থাকে)</label>
+  <select id="brand">
+    <option value="">বেছে নিন…</option>
+  </select>
+
+  <div id="guide" class="hidden">
+    <ol class="steps">
+      <li><strong>ফোন বা ল্যাপটপ বাসার Wi-Fi-তে যুক্ত রাখুন।</strong> মোবাইল ডেটা বন্ধ করুন।</li>
+      <li>
+        <strong>ব্রাউজারে (Chrome) এই ঠিকানা লিখুন:</strong>
+        <div class="copy"><code id="addr"></code><button type="button">কপি</button></div>
+        না খুললে লিখুন: <code id="alt"></code>
+      </li>
+      <li><strong>রাউটারের পাসওয়ার্ড দিন।</strong> প্রথমবার রাউটার চালুর সময় যেটা বানিয়েছিলেন, অথবা রাউটারের নিচের স্টিকারে লেখা। (এটা Wi-Fi-এর পাসওয়ার্ড নাও হতে পারে।)</li>
+      <li><strong>DNS-এর ঘর খুঁজুন:</strong><ul class="plain" id="dnsPath"></ul></li>
+      <li>
+        <strong>এই দুটো নম্বর বসান:</strong>
+        <div>Primary DNS (প্রথম):</div>
+        <div class="copy"><code data-fill="ipv4"></code><button type="button">কপি</button></div>
+        <div>Secondary DNS (দ্বিতীয়):</div>
+        <div class="copy"><code data-fill="backupIpv4"></code><button type="button">কপি</button></div>
+        <p class="note">দ্বিতীয় ঘরে 8.8.8.8 বা অন্য কিছু দেবেন না। তাহলে মাঝে মাঝে সুরক্ষা ছাড়াই ইন্টারনেট চলবে। দ্বিতীয় নম্বরটা AdGuard Family-র, আমাদের সার্ভার কোনো কারণে বন্ধ থাকলে সেটা সুরক্ষা চালু রাখবে।</p>
+      </li>
+      <li><strong>Save চাপুন।</strong></li>
+      <li>
+        <strong>IPv6:</strong> <span id="ipv6"></span>
+        <p class="note">এটা জরুরি। IPv6 চালু থাকলে অনেক ফোন ইন্টারনেট কোম্পানির DNS ব্যবহার করে, তখন সুরক্ষা কাজ করে না।</p>
+      </li>
+      <li><strong>রাউটার বন্ধ করে আবার চালু করুন।</strong> তারপর ফোনের Wi-Fi একবার বন্ধ করে আবার চালু করুন।</li>
+      <li>
+        <strong>এই পাতায় ফিরে এসে পরীক্ষা করুন</strong>
+        <div id="status" class="status wait">এখনো পরীক্ষা করা হয়নি</div>
+        <button id="check" class="btn">সুরক্ষিত কিনা দেখুন</button>
+      </li>
+    </ol>
+    <p class="note" id="unchecked">আপনার রাউটারের মডেলে মেনুর নাম একটু আলাদা হতে পারে। আটকে গেলে নিচের “ইন্টারনেট কোম্পানিকে বলুন” অংশ দেখুন।</p>
+  </div>
+
+  <div id="isp" class="card">
+    <strong>রাউটার ইন্টারনেট কোম্পানি লাগিয়ে দিয়েছে, পাসওয়ার্ড জানি না?</strong>
+    <p>আপনার ইন্টারনেট কোম্পানির (ISP) নম্বরে ফোন করে এটা পড়ে শোনান, বা মেসেজে পাঠান:</p>
+    <div class="copy prose"><code id="ispText"></code><button type="button">কপি</button></div>
+    <p>ঠিক করে দেওয়ার পর এই পাতায় এসে পরীক্ষা করুন।</p>
+  </div>
+</main>
+<footer><a href="/limits.html">কী পারে আর কী পারে না</a></footer>
+<script src="/config.js"></script>
+<script src="/routers.js"></script>
+<script>
+  (function () {
+    const S = window.SITE;
+    const sel = document.getElementById("brand");
+    ROUTERS.forEach((r) => sel.add(new Option(r.name, r.id)));
+    sel.add(new Option("অন্য কোম্পানি / জানি না", "other"));
+
+    document.getElementById("ispText").textContent =
+      "আমার বাসার রাউটারে DNS বদলে দিতে চাই। " +
+      "Primary DNS: " + S.ipv4 + ", Secondary DNS: " + S.backupIpv4 + "। " +
+      "রাউটারে IPv6 চালু থাকলে সেটা বন্ধ করে দিন। ধন্যবাদ।";
+
+    function show(id) {
+      const r = ROUTERS.find((x) => x.id === id);
+      const guide = document.getElementById("guide");
+      if (!r) {
+        guide.classList.add("hidden");
+        if (id === "other") document.getElementById("isp").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      document.getElementById("addr").textContent = r.address;
+      document.getElementById("alt").textContent = r.altAddress;
+      document.getElementById("dnsPath").innerHTML = r.dns.map((d) => "<li>" + d + "</li>").join("");
+      document.getElementById("ipv6").innerHTML = r.ipv6;
+      document.getElementById("unchecked").classList.toggle("hidden", r.checked);
+      guide.classList.remove("hidden");
+      history.replaceState(null, "", "#" + r.id);
+    }
+    sel.addEventListener("change", () => show(sel.value));
+    const fromLink = location.hash.slice(1);
+    if (fromLink) { sel.value = fromLink; show(fromLink); }
+  })();
+</script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+# Plan
+
+## What we are doing
+
+Parents in Bangladesh are paying ৳7,500 or more, plus yearly fees, for "Islamic"
+routers that do what a free family DNS does. Those sellers only win because
+setup is hard. We make free setup as easy as plugging in a router, and we are
+honest about what any filter can and cannot do.
+
+## Done (12 Dec)
+
+1. The resolver: AdGuard Home with HaGeZi adult, gambling, ads, scam and
+   bypass lists, plus our Bangladesh betting list. SafeSearch and YouTube
+   Restricted Mode are forced. No query log is kept.
+2. The resolver passes the user's area to Google and Quad9 (EDNS Client
+   Subnet), so YouTube and Facebook still stream from the caches inside
+   Bangladeshi ISPs and don't slow down.
+3. The rate limit is per IP and generous, because many homes share one ISP
+   address (CGNAT). ANY queries are refused, which stops most DNS
+   amplification abuse.
+4. Encrypted DNS: DNS-over-TLS (Android Private DNS) and DNS-over-HTTPS
+   (iPhone) on dns.<domain>, with one wildcard certificate from Caddy.
+5. The "Am I protected?" check: check.<domain> exists only inside our
+   resolver, so a phone can load it only if its DNS goes through us.
+6. The Bangladesh betting list: 30 brand patterns that catch every mirror
+   (babu88q, krikya11, 1xbet-bangladesh...) plus exact domains. It blocks 475
+   sites in the top 1 million that HaGeZi's gambling list misses. A GitHub
+   check lists each pattern's matches so reviewers catch wrong blocks.
+7. The website in Bangla: home with the check, Android, iPhone, router guide
+   for five brands with the IPv6 and second-DNS steps, the ISP phone script,
+   and the "what it can and cannot do" page.
+8. The iPhone profile, signed with the server certificate so iOS shows it as
+   verified.
+9. All of it runs locally and passes the 27-point test in server/test.sh.
+   The website was checked on a phone-sized browser, protected and not.
+
+## Next
+
+1. Pick the name and buy the domain. Move its DNS to Cloudflare.
+2. Measure real ping from Dhaka (on Grameenphone, Robi and one broadband
+   line) to two or three Singapore VPS providers, and rent the best one.
+3. Run server/deploy.sh on it and check server/test.sh passes from outside.
+4. Create the public GitHub repo and point BD_LIST_URL at the raw list.
+5. Check every router guide on a real router and replace each "ছবি" box
+   with a real screenshot. Mark a router as checked only after that.
+6. Check the Android and iPhone pages on real phones, including a Samsung,
+   a Xiaomi and an iPhone.
+7. Ask a Bangla speaker to read every page once for wording.
+8. Watch five non-technical parents set it up on their own phone and router
+   without help. Fix wherever they stop.
+9. Only then: the 60-second reel, school teachers and imams, and the
+   Bangladeshi tech groups.
+10. Send the new betting domains to HaGeZi so every resolver gets them.
+11. Once there are users, pitch one ISP on offering it as an opt-in family mode.
+
+## Open questions
+
+1. A form to report a missed or wrongly blocked site for people without
+   GitHub (a Google Form is enough at first).
+2. Whether the bypass list (VPN and proxy sites) blocks anything parents
+   need, such as office VPNs. If it does, we drop it.
+3. Whether YouTube Restricted Mode should be moderate (now) or strict.
+4. A second server for when the first is down. AdGuard Family as the second
+   DNS covers this for routers, but not for phones set to dns.<domain>.

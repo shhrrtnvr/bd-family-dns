@@ -1,0 +1,43 @@
+{
+	http_port {$HTTP_PORT}
+	https_port {$HTTPS_PORT}
+	email {$ACME_EMAIL}
+}
+
+# One wildcard certificate covers the site, dns. (DoH, and DoT via AdGuard Home)
+# and check. (which only exists inside our resolver, so it needs DNS-01).
+{$DOMAIN}, *.{$DOMAIN} {
+	import tls-{$TLS_MODE}.caddy
+	encode gzip
+
+	@doh host dns.{$DOMAIN}
+	handle @doh {
+		# Only the DoH path is exposed. The admin UI on the same port is not.
+		handle /dns-query* {
+			reverse_proxy {$ADMIN_BIND}
+		}
+		redir https://{$DOMAIN}/ 302
+	}
+
+	@check host check.{$DOMAIN}
+	handle @check {
+		header Access-Control-Allow-Origin *
+		header Cache-Control no-store
+		header Content-Type application/json
+		respond `{"protected":true}` 200
+	}
+
+	@www host www.{$DOMAIN}
+	handle @www {
+		redir https://{$DOMAIN}{uri} 301
+	}
+
+	handle {
+		root * /srv/site
+		@profile path *.mobileconfig
+		header @profile Content-Type application/x-apple-aspen-config
+		header @profile Content-Disposition attachment
+		header Cache-Control "public, max-age=300"
+		file_server
+	}
+}

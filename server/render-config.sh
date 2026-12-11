@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Renders AdGuardHome.yaml from project.env. Turns DNS-over-TLS on once
+# Caddy has a certificate. Safe to run again at any time.
+set -euo pipefail
+cd "$(dirname "$0")"
+set -a; source ../project.env; set +a
+
+mkdir -p data/adguard/conf data/adguard/work data/caddy
+
+ADMIN_HASH=$(docker run --rm caddy:2 caddy hash-password --plaintext "$ADMIN_PASSWORD")
+
+REWRITES="    - domain: check.${DOMAIN}
+      answer: ${SERVER_IPV4}
+      enabled: true"
+if [[ -n "${SERVER_IPV6:-}" ]]; then
+  REWRITES+="
+    - domain: check.${DOMAIN}
+      answer: ${SERVER_IPV6}
+      enabled: true"
+fi
+
+# Caddy keeps certificates under data/caddy/certificates/<issuer>/<name>/.
+CERT_REL=""
+if docker compose ps --status running caddy 2>/dev/null | grep -q caddy; then
+  CERT_REL=$(docker compose exec -T caddy sh -c \
+    "find /data/caddy/certificates -path '*wildcard_.${DOMAIN}/*.crt' | head -1" || true)
+fi
+if [[ -n "$CERT_REL" ]]; then
+  TLS_ENABLED=true
+  CERT_PATH="/certs/${CERT_REL#/data/}"
+  KEY_PATH="${CERT_PATH%.crt}.key"
+else
+  echo "No certificate yet: DNS-over-TLS stays off until the next run." >&2
+  TLS_ENABLED=false; CERT_PATH='""'; KEY_PATH='""'
+fi
+
+export ADMIN_HASH REWRITES TLS_ENABLED CERT_PATH KEY_PATH
+envsubst '${DOMAIN} ${DNS_PORT} ${RATELIMIT} ${ADMIN_BIND} ${ADMIN_HASH} ${BD_LIST_URL} ${REWRITES} ${TLS_ENABLED} ${CERT_PATH} ${KEY_PATH}' \
+  < AdGuardHome.yaml.template > data/adguard/conf/AdGuardHome.yaml
+echo "Wrote data/adguard/conf/AdGuardHome.yaml (TLS: $TLS_ENABLED)"

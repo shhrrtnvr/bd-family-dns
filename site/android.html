@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android ফোনে চালু করুন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header><a class="home" href="/" data-fill="name">পরিবার সুরক্ষা</a><a class="back" href="/">← শুরুতে</a></header>
+<main>
+  <h1>Android ফোনে চালু করুন</h1>
+  <p class="lead">১ মিনিট লাগে। Wi-Fi আর মোবাইল ডেটা, দুটোতেই কাজ করে। কোনো অ্যাপ ইনস্টল করতে হয় না।</p>
+
+  <ol class="steps">
+    <li>
+      <strong>এই ঠিকানাটা কপি করুন</strong>
+      <div class="copy"><code data-fill="dnsHost">dns.example.net</code><button type="button">কপি</button></div>
+    </li>
+    <li>
+      <strong>ফোনের Settings খুলুন</strong>, উপরের খোঁজার ঘরে লিখুন <strong>Private DNS</strong> (বা শুধু <strong>DNS</strong>)।
+      <div class="shot">ছবি: Settings-এ খোঁজা</div>
+    </li>
+    <li>
+      <strong>Private DNS</strong>-এ ঢুকে বেছে নিন <strong>Private DNS provider hostname</strong> (কোনো ফোনে লেখা থাকে “Specify hostname” বা “Designated” / “নির্দিষ্ট”)।
+      <div class="shot">ছবি: Private DNS অপশন</div>
+    </li>
+    <li>
+      <strong>কপি করা ঠিকানাটা পেস্ট করুন</strong>, তারপর <strong>Save</strong> চাপুন।
+    </li>
+    <li>
+      <strong>এই পাতায় ফিরে এসে পরীক্ষা করুন</strong>
+      <div id="status" class="status wait">এখনো পরীক্ষা করা হয়নি</div>
+      <button id="check" class="btn">সুরক্ষিত কিনা দেখুন</button>
+    </li>
+  </ol>
+
+  <h2>Private DNS খুঁজে পাচ্ছেন না?</h2>
+  <ul class="plain">
+    <li><strong>Samsung:</strong> Settings → Connections → More connection settings → Private DNS</li>
+    <li><strong>Xiaomi / Redmi / POCO:</strong> Settings → Connection &amp; sharing → Private DNS</li>
+    <li><strong>Realme / OPPO:</strong> Settings → Connection &amp; sharing → Private DNS</li>
+    <li><strong>Vivo:</strong> Settings → Other network &amp; connections → Private DNS</li>
+    <li><strong>Pixel, Motorola, Nokia:</strong> Settings → Network &amp; internet → Private DNS</li>
+  </ul>
+  <p class="note">খুব পুরনো ফোনে (Android 8 বা তার আগের) Private DNS নেই। সেই ফোনের জন্য <a href="/router.html">বাড়ির রাউটারে চালু করুন</a>। তাতে বাসার Wi-Fi-তে থাকলে ফোনটাও সুরক্ষিত থাকবে।</p>
+
+  <h2>মনে রাখবেন</h2>
+  <ul class="plain">
+    <li>ফোনের মালিক চাইলে Settings থেকে এটা বন্ধ করে দিতে পারে। মাঝে মাঝে সন্তানের ফোনে এই পাতা খুলে পরীক্ষা করে দেখুন।</li>
+    <li>কোনো সাইট ভুল করে বন্ধ হয়ে গেলে আমাদের জানান। আমরা আগে সেটা ঠিক করি।</li>
+  </ul>
+</main>
+<footer><a href="/limits.html">কী পারে আর কী পারে না</a></footer>
+<script src="/config.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

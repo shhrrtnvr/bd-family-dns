@@ -1,0 +1,228 @@
+# AdGuard Home config for the family resolver.
+# Rendered by server/render-config.sh from project.env. Do not edit the rendered copy.
+http:
+  doh:
+    routes:
+      - GET /dns-query
+      - POST /dns-query
+    # Caddy terminates TLS for DNS-over-HTTPS and forwards plain HTTP here.
+    insecure_enabled: true
+  pprof:
+    port: 6060
+    enabled: false
+  # Admin UI. Only reachable from the server itself; use an SSH tunnel.
+  address: ${ADMIN_BIND}
+  session_ttl: 720h
+users:
+  - name: admin
+    password: ${ADMIN_HASH}
+auth_attempts: 5
+block_auth_min: 15
+http_proxy: ""
+language: ""
+theme: auto
+dns:
+  # Send the user's /24 to upstreams that use it, so YouTube and Facebook
+  # serve video from caches inside Bangladeshi ISPs instead of Singapore.
+  edns_client_subnet:
+    custom_ip: ""
+    enabled: true
+    use_custom: false
+  pending_requests:
+    enabled: true
+  ipset_file: ""
+  upstream_dns_file: ""
+  upstream_mode: load_balance
+  bind_hosts:
+    - 0.0.0.0
+  ratelimit_whitelist: []
+  dns64_prefixes: []
+  private_networks: []
+  trusted_proxies:
+    - 127.0.0.0/8
+    - ::1/128
+    - 172.16.0.0/12
+  allowed_clients: []
+  blocked_hosts:
+    - version.bind
+    - id.server
+    - hostname.bind
+  bogus_nxdomain: []
+  bootstrap_dns:
+    - 8.8.8.8
+    - 9.9.9.11
+    - 2001:4860:4860::8888
+  disallowed_clients: []
+  fallback_dns:
+    - 1.1.1.1
+  ipset: []
+  local_ptr_upstreams: []
+  # Both upstreams honour EDNS Client Subnet (see above).
+  upstream_dns:
+    - https://dns.google/dns-query
+    - https://dns11.quad9.net/dns-query
+  cache_optimistic_answer_ttl: 30s
+  cache_optimistic_max_age: 12h
+  fastest_timeout: 1s
+  upstream_timeout: 5s
+  max_goroutines: 2000
+  # Bangladeshi ISPs put many homes behind one public IP (CGNAT), so limit
+  # per single address and keep the limit generous. Abuse protection comes
+  # mostly from refuse_any and small blocked answers.
+  ratelimit_subnet_len_ipv4: 32
+  ratelimit_subnet_len_ipv6: 64
+  ratelimit: ${RATELIMIT}
+  cache_ttl_max: 0
+  cache_ttl_min: 60
+  cache_size: 67108864
+  port: ${DNS_PORT}
+  aaaa_disabled: false
+  anonymize_client_ip: true
+  bootstrap_prefer_ipv6: false
+  cache_enabled: true
+  cache_optimistic: true
+  enable_dnssec: true
+  handle_ddr: true
+  hostsfile_enabled: false
+  refuse_any: true
+  serve_http3: false
+  serve_plain_dns: true
+  use_dns64: false
+  use_http3_upstreams: false
+  use_private_ptr_resolvers: false
+tls:
+  enabled: ${TLS_ENABLED}
+  server_name: dns.${DOMAIN}
+  force_https: false
+  # HTTPS (DoH) is served by Caddy, AdGuard Home only does DNS-over-TLS.
+  port_https: 0
+  port_dns_over_tls: 853
+  port_dns_over_quic: 0
+  port_dnscrypt: 0
+  dnscrypt_config_file: ""
+  certificate_chain: ""
+  private_key: ""
+  certificate_path: ${CERT_PATH}
+  private_key_path: ${KEY_PATH}
+  strict_sni_check: false
+# No per-query log: we never keep what a family looked up.
+querylog:
+  dir_path: ""
+  ignored: []
+  interval: 24h
+  size_memory: 0
+  enabled: false
+  file_enabled: false
+  ignored_enabled: false
+statistics:
+  dir_path: ""
+  ignored: []
+  interval: 168h
+  enabled: true
+  ignored_enabled: false
+filters:
+  - enabled: true
+    url: https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/nsfw.txt
+    name: HaGeZi NSFW
+    id: 101
+  - enabled: true
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_47.txt
+    name: HaGeZi Gambling
+    id: 102
+  - enabled: true
+    url: ${BD_LIST_URL}
+    name: Bangladesh betting and gambling (ours)
+    id: 103
+  - enabled: true
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_48.txt
+    name: HaGeZi Pro (ads, trackers)
+    id: 104
+  - enabled: true
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_44.txt
+    name: HaGeZi Threat Intelligence (scams, malware)
+    id: 105
+  - enabled: true
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_52.txt
+    name: HaGeZi DNS/VPN/Proxy bypass
+    id: 106
+whitelist_filters: []
+user_rules:
+  - "! Our own names must never be blocked."
+  - "@@||${DOMAIN}^$important"
+dhcp:
+  dhcpv4:
+    gateway_ip: ""
+    range_start: ""
+    range_end: ""
+    subnet_mask: ""
+    options: []
+    icmp_timeout_msec: 1000
+    lease_duration: 86400
+  dhcpv6:
+    range_start: ""
+    lease_duration: 86400
+    ra_slaac_only: false
+    ra_allow_slaac: false
+  interface_name: ""
+  local_domain_name: lan
+  enabled: false
+filtering:
+  blocking_ipv4: ""
+  blocking_ipv6: ""
+  blocked_services:
+    schedule:
+      time_zone: Asia/Dhaka
+    ids: []
+  protection_disabled_until: null
+  safe_search:
+    enabled: true
+    bing: true
+    duckduckgo: true
+    ecosia: true
+    google: true
+    pixabay: true
+    yandex: true
+    youtube: true
+  blocking_mode: null_ip
+  parental_block_host: family-block.dns.adguard.com
+  safebrowsing_block_host: standard-block.dns.adguard.com
+  # check.<domain> only exists inside this resolver. The website's
+  # "Am I protected?" button loads it: it works only through us.
+  rewrites:
+${REWRITES}
+  safe_fs_patterns:
+    - /opt/adguardhome/work/userfilters/*
+  max_http_size: 256MB
+  safebrowsing_cache_size: 1048576
+  safesearch_cache_size: 1048576
+  parental_cache_size: 1048576
+  cache_time: 30
+  filters_update_interval: 12
+  blocked_response_ttl: 300
+  filtering_enabled: true
+  rewrites_enabled: true
+  parental_enabled: false
+  safebrowsing_enabled: false
+  protection_enabled: true
+clients:
+  runtime_sources:
+    arp: false
+    dhcp: false
+    hosts: false
+    rdns: false
+    whois: false
+  persistent: []
+log:
+  file: ""
+  max_age: 3
+  max_backups: 0
+  max_size: 100
+  compress: false
+  enabled: true
+  local_time: false
+  verbose: false
+os:
+  group: ""
+  user: ""
+  rlimit_nofile: 0
+schema_version: 35
