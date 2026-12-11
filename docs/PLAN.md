@@ -2,10 +2,10 @@
 
 ## What we are doing
 
-Parents in Bangladesh are paying ৳7,500 or more, plus yearly fees, for "Islamic"
-routers that do what a free family DNS does. Those sellers only win because
-setup is hard. We make free setup as easy as plugging in a router, and we are
-honest about what any filter can and cannot do.
+Parents in Bangladesh want to keep adult and betting sites away from their
+children, and many pay for hardware and add-ons they don't need because
+setup looks hard. We make the free way as easy as plugging in a router, and we
+are honest about what any filter can and cannot do.
 
 ## Done (12 Dec)
 
@@ -31,7 +31,10 @@ honest about what any filter can and cannot do.
    and the "what it can and cannot do" page.
 8. The iPhone profile, signed with the server certificate so iOS shows it as
    verified.
-9. All of it runs locally and passes the 27-point test in server/test.sh.
+9. A computer page: the "secure DNS" setting in Chrome, Edge and Firefox
+   (works on any Wi-Fi, no new browser needed), Windows 11 encrypted DNS,
+   the iPhone profile on Mac, and uBlock Origin for ads.
+10. All of it runs locally and passes the 27-point test in server/test.sh.
    The website was checked on a phone-sized browser, protected and not.
 
 ## Next
@@ -52,6 +55,15 @@ honest about what any filter can and cannot do.
    Bangladeshi tech groups.
 10. Send the new betting domains to HaGeZi so every resolver gets them.
 11. Once there are users, pitch one ISP on offering it as an opt-in family mode.
+
+## Not building
+
+1. Our own browser: the secure-DNS setting in the browser people already
+   use does the blocking.
+2. A curated kids' video app: content moderation is a full-time job.
+   YouTube Restricted Mode is forced, and we point to YouTube Kids and
+   Family Link.
+3. A VPN: costly, and not what parents need.
 
 ## Open questions
 

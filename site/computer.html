@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>কম্পিউটার ও ব্রাউজারে চালু করুন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header><a class="home" href="/" data-fill="name">পরিবার সুরক্ষা</a><a class="back" href="/">← শুরুতে</a></header>
+<main>
+  <h1>কম্পিউটার ও ব্রাউজারে চালু করুন</h1>
+  <p class="lead">নতুন ব্রাউজার বা অ্যাপ লাগবে না। যে ব্রাউজার এখন চালান, তার Settings-এ একটা ঠিকানা বসালেই হবে। যেকোনো Wi-Fi-তে কাজ করবে।</p>
+
+  <p>সব জায়গায় এই ঠিকানাটাই লাগবে:</p>
+  <div class="copy"><code id="doh">https://dns.example.net/dns-query</code><button type="button">কপি</button></div>
+
+  <h2>Chrome</h2>
+  <ol class="steps">
+    <li>উপরে ডানদিকে <strong>⋮ → Settings → Privacy and security → Security</strong>।</li>
+    <li>নিচে <strong>Use secure DNS</strong> চালু রাখুন, <strong>Select DNS provider</strong>-এ বেছে নিন <strong>Add custom DNS service provider</strong>।</li>
+    <li>উপরের ঠিকানাটা পেস্ট করুন।</li>
+  </ol>
+
+  <h2>Microsoft Edge</h2>
+  <ol class="steps">
+    <li><strong>⋯ → Settings → Privacy, search, and services → Security</strong>।</li>
+    <li><strong>Use secure DNS</strong> চালু করে <strong>Choose a service provider</strong> বেছে নিন।</li>
+    <li>উপরের ঠিকানাটা পেস্ট করুন।</li>
+  </ol>
+
+  <h2>Firefox</h2>
+  <ol class="steps">
+    <li><strong>☰ → Settings → Privacy &amp; Security</strong>, নিচে <strong>DNS over HTTPS</strong>।</li>
+    <li><strong>Max Protection</strong> বেছে নিন, প্রোভাইডার <strong>Custom</strong>।</li>
+    <li>উপরের ঠিকানাটা পেস্ট করুন।</li>
+  </ol>
+
+  <div class="card">
+    <strong>পরীক্ষা করুন</strong>
+    <p>ব্রাউজারে ঠিকানা বসানোর পর এই পাতাটা একবার বন্ধ করে আবার খুলুন, তারপর:</p>
+    <div id="status" class="status wait">এখনো পরীক্ষা করা হয়নি</div>
+    <button id="check" class="btn">সুরক্ষিত কিনা দেখুন</button>
+  </div>
+
+  <h2>পুরো কম্পিউটারে (সব ব্রাউজার ও অ্যাপে)</h2>
+  <p><strong>Windows 11:</strong></p>
+  <ol class="steps">
+    <li><strong>Settings → Network &amp; internet → Wi-Fi</strong> (তারের সংযোগ হলে Ethernet) <strong>→ Hardware properties</strong>।</li>
+    <li><strong>DNS server assignment</strong>-এর পাশে <strong>Edit</strong> চাপুন, বেছে নিন <strong>Manual</strong>, <strong>IPv4</strong> চালু করুন।</li>
+    <li>
+      <strong>Preferred DNS</strong>-এ এটা দিন:
+      <div class="copy"><code data-fill="ipv4"></code><button type="button">কপি</button></div>
+      <strong>DNS over HTTPS</strong>: <strong>On (manual template)</strong>, টেমপ্লেটে উপরের https ঠিকানাটা দিন।
+    </li>
+    <li>
+      <strong>Alternate DNS</strong>-এ দিন:
+      <div class="copy"><code data-fill="backupIpv4"></code><button type="button">কপি</button></div>
+      তারপর <strong>Save</strong>।
+    </li>
+  </ol>
+  <p><strong>Windows 10 বা পুরনো:</strong> উপরের মতো ব্রাউজারে চালু করুন, অথবা <a href="/router.html">বাড়ির রাউটারে</a>।</p>
+  <p><strong>Mac:</strong> Safari-তে <a data-href="profileUrl" href="/profile/family-dns.mobileconfig">এই প্রোফাইল ডাউনলোড করুন</a>, তারপর System Settings-এ উপরের খোঁজার ঘরে <strong>Profiles</strong> লিখে প্রোফাইলটা খুলে <strong>Install</strong> চাপুন। iPhone-এর প্রোফাইলই Mac-এ চলে।</p>
+
+  <h2>বাড়তি: বিজ্ঞাপন একদম কমাতে</h2>
+  <p>কম্পিউটারের ব্রাউজারে বিনামূল্যের, খোলা-সোর্স <strong>uBlock Origin</strong> বসান। এটা বেশিরভাগ বাজে বিজ্ঞাপন আর পপ-আপ সরিয়ে দেয়।</p>
+  <ul class="plain">
+    <li><a href="https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh" rel="noopener">Chrome ও Edge: uBlock Origin Lite</a></li>
+    <li><a href="https://addons.mozilla.org/firefox/addon/ublock-origin/" rel="noopener">Firefox: uBlock Origin</a></li>
+  </ul>
+  <p class="note">Android ফোনের Chrome-এ এক্সটেনশন চলে না। ফোনে <a href="/android.html">Private DNS</a> চালু করলেই বেশিরভাগ বিজ্ঞাপন বন্ধ হয়।</p>
+</main>
+<footer><a href="/limits.html">কী পারে আর কী পারে না</a></footer>
+<script src="/config.js"></script>
+<script>document.getElementById("doh").textContent = "https://dns." + window.SITE.domain + "/dns-query";</script>
+<script src="/app.js"></script>
+</body>
+</html>
