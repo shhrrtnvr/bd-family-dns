@@ -5,6 +5,24 @@ set -euo pipefail
 cd "$(dirname "$0")"
 set -a; source ../project.env; set +a
 
+# Docker, on a fresh Ubuntu server.
+if ! command -v docker >/dev/null; then
+  curl -fsSL https://get.docker.com | sudo sh
+  sudo usermod -aG docker "$USER"
+  echo "Docker installed. Log out and in again, then run this script again."
+  exit 0
+fi
+
+# Oracle Cloud's Ubuntu image rejects everything but SSH in iptables.
+# (The VCN security list must allow the same ports; see docs/SERVER.md.)
+if sudo iptables -S INPUT | grep -q -- '-j REJECT'; then
+  for rule in "udp --dport 53" "tcp --dport 53" "tcp --dport 80" "tcp --dport 443" "udp --dport 443" "tcp --dport 853"; do
+    sudo iptables -C INPUT -p $rule -j ACCEPT 2>/dev/null || sudo iptables -I INPUT 5 -p $rule -j ACCEPT
+  done
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q iptables-persistent >/dev/null
+  sudo netfilter-persistent save >/dev/null
+fi
+
 # Ubuntu's own DNS stub sits on port 53; the resolver needs it.
 if systemctl is-active -q systemd-resolved && ss -lun | grep -q '127.0.0.53:53'; then
   sudo sed -i 's/^#\?DNSStubListener=.*/DNSStubListener=no/' /etc/systemd/resolved.conf
