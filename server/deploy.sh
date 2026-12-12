@@ -5,6 +5,21 @@ set -euo pipefail
 cd "$(dirname "$0")"
 set -a; source ../project.env; set +a
 
+# Tools the scripts use (envsubst, dig).
+if ! command -v envsubst >/dev/null || ! command -v dig >/dev/null; then
+  sudo apt-get update -q >/dev/null
+  sudo apt-get install -y -q gettext-base bind9-dnsutils >/dev/null
+fi
+
+# Small servers (1 GB): loading the blocklists briefly needs more memory.
+if [[ $(free -m | awk '/^Mem:/{print $2}') -lt 2000 && -z "$(swapon --show)" ]]; then
+  sudo fallocate -l 2G /swapfile
+  sudo chmod 600 /swapfile
+  sudo mkswap /swapfile >/dev/null
+  sudo swapon /swapfile
+  grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
+fi
+
 # Docker, on a fresh Ubuntu server.
 if ! command -v docker >/dev/null; then
   curl -fsSL https://get.docker.com | sudo sh
