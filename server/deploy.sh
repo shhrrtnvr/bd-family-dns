@@ -64,7 +64,7 @@ docker compose up -d --no-build --force-recreate adguardhome
 # AdGuard Home reads the certificate at start. Caddy renews 30 days early,
 # so a weekly restart (Monday 04:30 Dhaka, ~2 s of DNS downtime) is enough.
 CRON="30 22 * * 0 cd $PWD && docker compose restart adguardhome >/dev/null"
-( crontab -l 2>/dev/null | grep -v 'restart adguardhome'; echo "$CRON" ) | crontab -
+( { crontab -l 2>/dev/null || true; } | grep -v 'restart adguardhome' || true; echo "$CRON" ) | crontab -
 
 sleep 15
 ./test.sh "$SERVER_IPV4"

@@ -1,7 +1,6 @@
 {
 	http_port {$HTTP_PORT}
 	https_port {$HTTPS_PORT}
-	email {$ACME_EMAIL}
 }
 
 # One wildcard certificate covers the site, dns. (DoH, and DoT via AdGuard Home)

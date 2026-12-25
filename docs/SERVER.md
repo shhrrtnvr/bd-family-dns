@@ -27,7 +27,7 @@ Free resources are never charged.
    only. Caddy uses it to get the certificate.
 7. On the server: clone the repo into ~/bd-family-dns, copy
    project.env.example to project.env, fill in DOMAIN, the addresses,
-   TLS_MODE=cloudflare, the token, an email and a strong admin password. Then
+   TLS_MODE=cloudflare, the token and a strong admin password. Then
    run `server/deploy.sh` (twice the first time: it installs Docker and asks
    you to log in again).
 8. deploy.sh ends by running test.sh against the public address. All checks
