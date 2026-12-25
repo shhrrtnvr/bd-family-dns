@@ -7,7 +7,15 @@ set -a; source ../project.env; set +a
 
 mkdir -p data/adguard/conf data/adguard/work data/caddy
 
-ADMIN_HASH=$(docker run --rm caddy:2 caddy hash-password --plaintext "$ADMIN_PASSWORD")
+# bcrypt uses a random salt, so a new hash every run would look like a config
+# change and restart the resolver. Keep the hash until the password changes.
+PW_ID=$(printf %s "$ADMIN_PASSWORD" | sha256sum | cut -d' ' -f1)
+if [[ -f data/adguard/admin.hash && $(head -1 data/adguard/admin.hash) == "$PW_ID" ]]; then
+  ADMIN_HASH=$(sed -n 2p data/adguard/admin.hash)
+else
+  ADMIN_HASH=$(docker run --rm caddy:2 caddy hash-password --plaintext "$ADMIN_PASSWORD")
+  (umask 077; printf '%s\n%s\n' "$PW_ID" "$ADMIN_HASH" > data/adguard/admin.hash)
+fi
 
 REWRITES="    - domain: check.${DOMAIN}
       answer: ${SERVER_IPV4}
