@@ -1,0 +1,12 @@
+[Unit]
+Description=Family DNS: deploy the newest commit that passed CI
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/bd-family-dns
+ExecStart=/home/ubuntu/bd-family-dns/server/autodeploy.sh
+StandardOutput=append:/home/ubuntu/familydns-deploy.log
+StandardError=append:/home/ubuntu/familydns-deploy.log

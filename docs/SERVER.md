@@ -25,13 +25,34 @@ Free resources are never charged.
    resolver.
 6. Create a Cloudflare API token with "Zone → DNS → Edit" on that domain
    only. Caddy uses it to get the certificate.
-7. On the server: clone the repo, copy project.env.example to project.env,
-   fill in DOMAIN=family.alphasolvent.com, the addresses, TLS_MODE=cloudflare,
-   the token, an email and a strong admin password. Then run
-   `server/deploy.sh` (twice the first time: it installs Docker and asks you
-   to log in again).
+7. On the server: clone the repo into ~/bd-family-dns, copy
+   project.env.example to project.env, fill in DOMAIN, the addresses,
+   TLS_MODE=cloudflare, the token, an email and a strong admin password. Then
+   run `server/deploy.sh` (twice the first time: it installs Docker and asks
+   you to log in again).
 8. deploy.sh ends by running test.sh against the public address. All checks
    must pass.
+9. Turn on automatic deploys:
+   `sudo cp server/systemd/familydns-autodeploy.* /etc/systemd/system/ &&
+   sudo systemctl enable --now familydns-autodeploy.timer`
+
+## How changes reach the server
+
+1. A push to main starts the "Server" workflow on GitHub. It builds the Caddy
+   image, installs everything on a fresh Ubuntu machine with deploy.sh
+   (test certificates) and runs test.sh. Pull requests get the same check.
+2. If it passes, the image is published as
+   `ghcr.io/shhrrtnvr/bd-family-dns-caddy:sha-<commit>`.
+3. Every 5 minutes the server's autodeploy.sh looks for a newer passed
+   commit, deploys it with deploy.sh and runs test.sh against its public
+   address. If that fails it goes back to the previous commit.
+4. The log is ~/familydns-deploy.log on the server. GitHub holds no key to
+   the server; the server only reads public data.
+
+Oracle may reclaim an Always Free server whose CPU, network (and on ARM,
+memory) stay under 20% for 7 days. A small family resolver can stay under
+that, so keep a low-priority CPU load running (for example stress-ng at 30%,
+nice 19) until real traffic is higher.
 
 The admin page is only on the server itself. To open it:
 `ssh -L 3000:127.0.0.1:3000 <server>` then http://localhost:3000.

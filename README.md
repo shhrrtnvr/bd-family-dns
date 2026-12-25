@@ -7,6 +7,8 @@ No hardware, no app, no fees.
 
 - `server/`: AdGuard Home and Caddy (Docker). `deploy.sh` sets up a VPS,
   `test.sh` checks everything the website promises.
+  Every commit on main is tested by GitHub Actions and then deployed by
+  the server itself (`autodeploy.sh`); see docs/SERVER.md.
 - `blocklist/`: the public Bangladesh betting list. Pull requests welcome.
 - `site/`: the Bangla website. Static files; `scripts/build-site.sh` fills
   in addresses and builds the iPhone profile.

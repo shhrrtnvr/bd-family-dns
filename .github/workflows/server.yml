@@ -1,0 +1,38 @@
+name: Server
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  # Installs the whole server on a fresh Ubuntu machine with the same
+  # deploy.sh the real server uses, then runs test.sh against it.
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      IMAGE: ghcr.io/shhrrtnvr/bd-family-dns-caddy
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test settings
+        run: |
+          sed -e 's/^TLS_MODE=.*/TLS_MODE=local/' \
+              -e 's/^ADMIN_PASSWORD=.*/ADMIN_PASSWORD=ci-only/' \
+              -e 's#^BD_LIST_URL=.*#BD_LIST_URL=/opt/adguardhome/work/userfilters/bd-gambling.txt#' \
+              project.env.example > project.env
+      - name: Build the Caddy image
+        run: docker build -t "$IMAGE:sha-$GITHUB_SHA" -f server/Dockerfile.caddy server
+      - name: Deploy and test
+        run: CADDY_IMAGE="$IMAGE:sha-$GITHUB_SHA" SKIP_PULL=1 server/deploy.sh
+      - name: Logs on failure
+        if: failure()
+        run: cd server && docker compose logs --tail 80
+      - name: Publish the image
+        if: github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:main"
+          docker push "$IMAGE:sha-$GITHUB_SHA"
+          docker push "$IMAGE:main"

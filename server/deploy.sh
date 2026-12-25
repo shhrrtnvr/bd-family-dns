@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Brings the server up, or updates it. Run on the VPS from the repo folder
 # after filling in project.env (TLS_MODE=cloudflare). Safe to run again.
+# server/autodeploy.sh runs it for each new commit that passed GitHub Actions.
 set -euo pipefail
 cd "$(dirname "$0")"
 set -a; source ../project.env; set +a
@@ -47,7 +48,9 @@ fi
 
 mkdir -p data/adguard/conf data/adguard/work data/caddy
 ./render-config.sh
-docker compose up -d --build caddy
+# CI builds the image itself and sets SKIP_PULL; the server pulls it.
+[[ -n ${SKIP_PULL:-} ]] || docker compose pull -q
+docker compose up -d --no-build caddy
 
 echo "Waiting for the certificate..."
 for _ in $(seq 60); do
@@ -55,7 +58,7 @@ for _ in $(seq 60); do
   sleep 5
 done
 ./render-config.sh
-docker compose up -d --force-recreate adguardhome
+docker compose up -d --no-build --force-recreate adguardhome
 ../scripts/build-site.sh
 
 # AdGuard Home reads the certificate at start. Caddy renews 30 days early,

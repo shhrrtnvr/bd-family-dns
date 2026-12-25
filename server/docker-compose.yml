@@ -11,6 +11,9 @@ services:
       - ../blocklist:/opt/adguardhome/work/userfilters:ro
       - ./data/caddy:/certs:ro
   caddy:
+    # Built and tested by GitHub Actions; the server pulls the tag of the
+    # commit it deploys. `docker compose build` still works locally.
+    image: ${CADDY_IMAGE:-ghcr.io/shhrrtnvr/bd-family-dns-caddy:main}
     build:
       context: .
       dockerfile: Dockerfile.caddy

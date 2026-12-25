@@ -3,3 +3,5 @@ server/data/
 site/profile/*.mobileconfig
 site/config.js
 .shots/
+.deployed
+.skipped
