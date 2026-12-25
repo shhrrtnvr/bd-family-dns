@@ -1,0 +1,16 @@
+# Installed by deploy.sh when project.env sets KEEP_WARM_LOAD (percent).
+# Oracle may reclaim an Always Free server whose CPU stays under 20% for 7
+# days; a small resolver alone stays far below that. @LOAD@ is filled in.
+[Unit]
+Description=Keep this Always Free server above Oracle's idle line (prime-number work)
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/stress-ng --cpu 2 --cpu-method prime --cpu-load @LOAD@ --timeout 0 --quiet
+# Slightly below normal priority, so the resolver always comes first.
+Nice=5
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

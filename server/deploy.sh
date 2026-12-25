@@ -47,6 +47,17 @@ if [[ $DNS_PORT == 53 ]] && systemctl is-active -q systemd-resolved && ss -lntu 
   sudo systemctl restart systemd-resolved
 fi
 
+# Oracle Always Free: keep CPU above the idle line (see systemd/keep-warm.service).
+if [[ -n ${KEEP_WARM_LOAD:-} ]]; then
+  command -v stress-ng >/dev/null || sudo apt-get install -y -q stress-ng >/dev/null
+  unit=$(sed "s/@LOAD@/${KEEP_WARM_LOAD}/" systemd/keep-warm.service)
+  if [[ "$unit" != "$(cat /etc/systemd/system/keep-warm.service 2>/dev/null)" ]]; then
+    echo "$unit" | sudo tee /etc/systemd/system/keep-warm.service >/dev/null
+    sudo systemctl daemon-reload
+    sudo systemctl enable -q keep-warm && sudo systemctl restart keep-warm
+  fi
+fi
+
 mkdir -p data/adguard/conf data/adguard/work data/caddy
 ./render-config.sh
 # CI builds the image itself and sets SKIP_PULL; the server pulls it.

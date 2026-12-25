@@ -52,9 +52,9 @@ Free resources are never charged.
    the server; the server only reads public data.
 
 Oracle may reclaim an Always Free server whose CPU, network (and on ARM,
-memory) stay under 20% for 7 days. A small family resolver can stay under
-that, so keep a low-priority CPU load running (for example stress-ng at 30%,
-nice 19) until real traffic is higher.
-
-The admin page is only on the server itself. To open it:
-`ssh -L 3000:127.0.0.1:3000 <server>` then http://localhost:3000.
+memory) stay under 20% for 7 days. A small family resolver stays far under
+that, so set KEEP_WARM_LOAD=40 in project.env: deploy.sh then runs steady
+prime-number work (keep-warm.service, slightly lower priority than the
+resolver). Check it in Oracle's own metric (Compute → Instance → Metrics →
+CPU utilization), not inside the server: on the small AMD shape most CPU
+time shows as "steal" inside, but Oracle counts about 42%.
