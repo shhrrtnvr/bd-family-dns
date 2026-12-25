@@ -21,6 +21,8 @@ jobs:
           sed -e 's/^TLS_MODE=.*/TLS_MODE=local/' \
               -e 's/^ADMIN_PASSWORD=.*/ADMIN_PASSWORD=ci-only/' \
               -e 's#^BD_LIST_URL=.*#BD_LIST_URL=/opt/adguardhome/work/userfilters/bd-gambling.txt#' \
+              -e 's/^DNS_PORT=.*/DNS_PORT=5354/' -e 's/^HTTP_PORT=.*/HTTP_PORT=8080/' \
+              -e 's/^HTTPS_PORT=.*/HTTPS_PORT=8443/' -e 's/^ADMIN_BIND=.*/ADMIN_BIND=127.0.0.1:3010/' \
               project.env.example > project.env
       - name: Build the Caddy image
         run: docker build -t "$IMAGE:sha-$GITHUB_SHA" -f server/Dockerfile.caddy server

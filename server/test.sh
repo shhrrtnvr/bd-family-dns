@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 # Checks that the resolver does what the website promises.
-# Usage: ./test.sh [server-ip]   (default: this machine, ports from project.env)
+# Usage: ./test.sh [server-ip]   (default: this machine; ports from project.env)
 set -uo pipefail
 cd "$(dirname "$0")"
 set -a; source ../project.env; set +a
 IP=${1:-127.0.0.1}
 P=${DNS_PORT}; HP=${HTTPS_PORT}
-[[ $# -gt 0 ]] && { P=53; HP=443; }
 fail=0
 q() { dig +short +time=3 +tries=2 -p "$P" @"$IP" "$@" | tail -1; }
 ok()  { printf '  ok    %s\n' "$1"; }
