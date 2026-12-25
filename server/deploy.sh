@@ -40,7 +40,8 @@ if sudo iptables -S INPUT | grep -q -- '-j REJECT'; then
 fi
 
 # Ubuntu's own DNS stub sits on port 53; the resolver needs it.
-if systemctl is-active -q systemd-resolved && ss -lun | grep -q '127.0.0.53:53'; then
+# ss shows it as 127.0.0.53%lo:53 (and 127.0.0.54:53) on Ubuntu 24.04.
+if [[ $DNS_PORT == 53 ]] && systemctl is-active -q systemd-resolved && ss -lntu | grep -qE '127\.0\.0\.5[34](%[a-z0-9]+)?:53 '; then
   sudo sed -i 's/^#\?DNSStubListener=.*/DNSStubListener=no/' /etc/systemd/resolved.conf
   sudo ln -sf /run/systemd/resolve/resolv.conf /etc/resolv.conf
   sudo systemctl restart systemd-resolved
@@ -66,5 +67,10 @@ docker compose up -d --no-build --force-recreate adguardhome
 CRON="30 22 * * 0 cd $PWD && docker compose restart adguardhome >/dev/null"
 ( { crontab -l 2>/dev/null || true; } | grep -v 'restart adguardhome' || true; echo "$CRON" ) | crontab -
 
-sleep 15
+# Wait until the resolver answers (it loads the blocklists first).
+for _ in $(seq 60); do
+  dig +short +time=2 +tries=1 -p "$DNS_PORT" @127.0.0.1 google.com | grep -qE '^[0-9.]+$' && break
+  sleep 3
+done
+sleep 5
 ./test.sh "$SERVER_IPV4"

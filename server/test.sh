@@ -30,7 +30,7 @@ expect_cname www.bing.com strict.bing.com
 r=$(dig +short -p "$P" @"$IP" www.youtube.com | head -3 | tr '\n' ' ')
 [[ "$r" == *restrict* ]] && ok "YouTube restricted ($r)" || bad "YouTube restricted" "$r"
 echo "Protection check name"
-r=$(q "check.$DOMAIN"); [[ -n "$r" && "$r" != "0.0.0.0" ]] && ok "check.$DOMAIN -> $r" || bad "check.$DOMAIN" "$r"
+r=$(q "check.$DOMAIN"); [[ "$r" == "$SERVER_IPV4" ]] && ok "check.$DOMAIN -> $r" || bad "check.$DOMAIN" "$r"
 echo "Abuse protection"
 r=$(dig -p "$P" @"$IP" ANY google.com | grep -o 'status: [A-Z]*'); [[ "$r" != *NOERROR* ]] && ok "ANY refused ($r)" || bad "ANY refused" "$r"
 echo "Encrypted DNS"
