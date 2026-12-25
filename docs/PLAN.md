@@ -37,24 +37,33 @@ are honest about what any filter can and cannot do.
 10. All of it runs locally and passes the 27-point test in server/test.sh.
    The website was checked on a phone-sized browser, protected and not.
 
+## Done since
+
+1. Live on family.<domain> and dns.<domain> on a free Oracle Cloud server in
+   Singapore; the 27 checks pass from outside.
+2. Public GitHub repo; the server reads the Bangladesh list from it.
+3. Every commit is tested by GitHub Actions and deployed by the server
+   itself, with rollback (docs/SERVER.md).
+
 ## Next
 
-1. Pick the name and buy the domain. Move its DNS to Cloudflare.
-2. Measure real ping from Dhaka (on Grameenphone, Robi and one broadband
-   line) to two or three Singapore VPS providers, and rent the best one.
-3. Run server/deploy.sh on it and check server/test.sh passes from outside.
-4. Create the public GitHub repo and point BD_LIST_URL at the raw list.
-5. Check every router guide on a real router and replace each "ছবি" box
+1. Use it on our own phones for a week; note anything that breaks.
+2. Measure real speed from Dhaka on Grameenphone, Robi and one broadband line.
+3. Some home networks answer every plain DNS lookup themselves (port 53),
+   whatever server is set. On those, router setup does nothing; encrypted
+   DNS (Android Private DNS, the iPhone profile, browser secure DNS) still
+   works. Find out how common this is before promising router setup.
+4. Check every router guide on a real router and replace each "ছবি" box
    with a real screenshot. Mark a router as checked only after that.
-6. Check the Android and iPhone pages on real phones, including a Samsung,
+5. Check the Android and iPhone pages on real phones, including a Samsung,
    a Xiaomi and an iPhone.
-7. Ask a Bangla speaker to read every page once for wording.
-8. Watch five non-technical parents set it up on their own phone and router
+6. Ask a Bangla speaker to read every page once for wording.
+7. Watch five non-technical parents set it up on their own phone and router
    without help. Fix wherever they stop.
-9. Only then: the 60-second reel, school teachers and imams, and the
+8. Only then: the 60-second reel, school teachers and imams, and the
    Bangladeshi tech groups.
-10. Send the new betting domains to HaGeZi so every resolver gets them.
-11. Once there are users, pitch one ISP on offering it as an opt-in family mode.
+9. Send the new betting domains to HaGeZi so every resolver gets them.
+10. Once there are users, pitch one ISP on offering it as an opt-in family mode.
 
 ## Not building
 
