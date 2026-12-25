@@ -53,8 +53,8 @@ Free resources are never charged.
 
 Oracle may reclaim an Always Free server whose CPU (95th percentile),
 network (and on ARM, memory) stay under 20% for 7 days. A small family
-resolver stays far under that, so set KEEP_WARM_LOAD=75 in project.env:
-deploy.sh then runs prime-number work for 20 minutes in every hour
+resolver stays far under that, so set KEEP_WARM_LOAD=40 in project.env:
+deploy.sh then runs prime-number work for 10 minutes in every hour
 (keep-warm.service, lowest priority, so the resolver always comes first).
 Check it in Oracle's own metric (Compute → Instance → Metrics → CPU
 utilization), not inside the server: on the small AMD shape much of the CPU
