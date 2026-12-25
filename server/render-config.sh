@@ -39,6 +39,18 @@ envsubst '${DOMAIN} ${DNS_PORT} ${RATELIMIT} ${ADMIN_BIND} ${ADMIN_HASH} ${BD_LI
   < AdGuardHome.yaml.template > data/adguard/conf/.AdGuardHome.yaml.new
 # AdGuard Home (root in its container) rewrites and owns the file; replacing
 # it by rename works whatever its owner. It holds the admin password hash.
-chmod 600 data/adguard/conf/.AdGuardHome.yaml.new
-mv -f data/adguard/conf/.AdGuardHome.yaml.new data/adguard/conf/AdGuardHome.yaml
-echo "Wrote data/adguard/conf/AdGuardHome.yaml (TLS: $TLS_ENABLED)"
+# AdGuard Home rewrites the file in its own format, so compare with the hash
+# of what we rendered last time. Only a real change restarts the resolver
+# (a restart reloads every list, minutes on a small server).
+NEW=data/adguard/conf/.AdGuardHome.yaml.new
+HASH=$(sha256sum "$NEW" | cut -d' ' -f1)
+if [[ $HASH == "$(cat data/adguard/rendered.sha256 2>/dev/null)" && -e data/adguard/conf/AdGuardHome.yaml ]]; then
+  rm -f "$NEW"
+  echo "AdGuardHome.yaml unchanged (TLS: $TLS_ENABLED)"
+else
+  chmod 600 "$NEW"
+  mv -f "$NEW" data/adguard/conf/AdGuardHome.yaml
+  echo "$HASH" > data/adguard/rendered.sha256
+  touch data/adguard/restart-needed
+  echo "Wrote data/adguard/conf/AdGuardHome.yaml (TLS: $TLS_ENABLED)"
+fi

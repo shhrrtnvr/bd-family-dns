@@ -70,7 +70,14 @@ for _ in $(seq 60); do
   sleep 5
 done
 ./render-config.sh
-docker compose up -d --no-build --force-recreate adguardhome
+# Restart only when its config changed; compose itself recreates it when the
+# image or compose settings change.
+if [[ -e data/adguard/restart-needed ]]; then
+  docker compose up -d --no-build --force-recreate adguardhome
+  rm -f data/adguard/restart-needed
+else
+  docker compose up -d --no-build adguardhome
+fi
 ../scripts/build-site.sh
 
 # AdGuard Home reads the certificate at start. Caddy renews 30 days early,
