@@ -15,7 +15,10 @@
 		handle /dns-query* {
 			reverse_proxy {$ADMIN_BIND}
 		}
-		redir https://{$DOMAIN}/ 302
+		# Inside handle: a bare redir would run before the handle above.
+		handle {
+			redir https://{$DOMAIN}/ 302
+		}
 	}
 
 	@check host check.{$DOMAIN}

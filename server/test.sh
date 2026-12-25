@@ -35,9 +35,13 @@ echo "Abuse protection"
 r=$(dig -p "$P" @"$IP" ANY google.com | grep -o 'status: [A-Z]*'); [[ "$r" != *NOERROR* ]] && ok "ANY refused ($r)" || bad "ANY refused" "$r"
 echo "Encrypted DNS"
 r=$(dig +short +tls -p 853 @"$IP" google.com 2>&1 | tail -1); [[ "$r" =~ ^[0-9.]+$ ]] && ok "DNS-over-TLS" || bad "DNS-over-TLS" "$r"
-r=$(curl -s -k --max-time 8 --resolve "dns.$DOMAIN:$HP:$IP" --doh-insecure \
-     --doh-url "https://dns.$DOMAIN:$HP/dns-query" "https://check.$DOMAIN:$HP/" --connect-to "check.$DOMAIN:$HP:$IP:$HP")
-[[ "$r" == *'"protected":true'* ]] && ok "DoH works and check page answers through it" || bad "DoH + check page" "$r"
+# A real DNS-over-HTTPS query (as iPhones and browsers send it) for a blocked name.
+doh() { local wire; wire=$(python3 -c 'import base64,struct,sys; n=b"".join(bytes([len(x)])+x.encode() for x in sys.argv[1].split("."))+b"\0"; print(base64.urlsafe_b64encode(struct.pack(">6H",0,256,1,0,0,0)+n+struct.pack(">HH",1,1)).decode().rstrip("="))' "$1")
+        curl -s -k --max-time 8 --resolve "dns.$DOMAIN:$HP:$IP" -H 'accept: application/dns-message' "https://dns.$DOMAIN:$HP/dns-query?dns=$wire" \
+        | python3 -c 'import sys,struct; d=sys.stdin.buffer.read(); print(".".join(map(str,d[-4:])) if len(d)>12 and struct.unpack(">H",d[6:8])[0] else "no answer ("+str(len(d))+" bytes)")'; }
+r=$(doh pornhub.com); [[ "$r" == 0.0.0.0 ]] && ok "DNS-over-HTTPS blocks pornhub.com" || bad "DNS-over-HTTPS" "$r"
+r=$(curl -s -k --max-time 8 --resolve "check.$DOMAIN:$HP:$IP" "https://check.$DOMAIN:$HP/")
+[[ "$r" == *'"protected":true'* ]] && ok "check page answers" || bad "check page" "$r"
 r=$(curl -s -k --max-time 5 --resolve "dns.$DOMAIN:$HP:$IP" -o /dev/null -w '%{http_code}' "https://dns.$DOMAIN:$HP/control/status")
 [[ "$r" != "200" ]] && ok "admin UI not reachable through the public name ($r)" || bad "admin hidden" "$r"
 exit $fail
