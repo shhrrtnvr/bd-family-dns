@@ -67,10 +67,11 @@ docker compose up -d --no-build --force-recreate adguardhome
 CRON="30 22 * * 0 cd $PWD && docker compose restart adguardhome >/dev/null"
 ( { crontab -l 2>/dev/null || true; } | grep -v 'restart adguardhome' || true; echo "$CRON" ) | crontab -
 
-# Wait until the resolver answers (it loads the blocklists first).
-for _ in $(seq 60); do
-  dig +short +time=2 +tries=1 -p "$DNS_PORT" @127.0.0.1 google.com | grep -qE '^[0-9.]+$' && break
+# Wait until the resolver answers and its lists are loaded: it answers
+# before the lists finish downloading. One name per kind of list.
+blocked() { [[ $(dig +short +time=2 +tries=1 -p "$DNS_PORT" @127.0.0.1 "$1" | tail -1) == 0.0.0.0 ]]; }
+for _ in $(seq 80); do
+  blocked pornhub.com && blocked 1xbet-bangladesh.mobi && blocked googlesyndication.com && break
   sleep 3
 done
-sleep 5
 ./test.sh "$SERVER_IPV4"
