@@ -56,6 +56,8 @@ network (and on ARM, memory) stay under 20% for 7 days. A small family
 resolver stays far under that, so set KEEP_WARM_LOAD=40 in project.env:
 deploy.sh then runs prime-number work for 10 minutes in every hour
 (keep-warm.service, lowest priority, so the resolver always comes first).
+It skips the burst by itself once the resolver and web server used three
+bursts' worth of CPU in the previous hour (`journalctl -u keep-warm`).
 Check it in Oracle's own metric (Compute → Instance → Metrics → CPU
 utilization), not inside the server: on the small AMD shape much of the CPU
 time shows as "steal" inside.

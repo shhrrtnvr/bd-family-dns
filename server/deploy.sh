@@ -50,7 +50,7 @@ fi
 # Oracle Always Free: keep CPU above the idle line (see systemd/keep-warm.service).
 if [[ -n ${KEEP_WARM_LOAD:-} ]]; then
   command -v stress-ng >/dev/null || sudo apt-get install -y -q stress-ng >/dev/null
-  unit=$(sed "s/@LOAD@/${KEEP_WARM_LOAD}/" systemd/keep-warm.service)
+  unit=$(sed -e "s/@LOAD@/${KEEP_WARM_LOAD}/" -e "s#@DIR@#$PWD#" systemd/keep-warm.service)
   if [[ "$unit" != "$(cat /etc/systemd/system/keep-warm.service 2>/dev/null)" ]]; then
     echo "$unit" | sudo tee /etc/systemd/system/keep-warm.service >/dev/null
     sudo systemctl daemon-reload

@@ -4,13 +4,14 @@
 # 5% of the time. Prime-number work for 10 minutes in every hour (17%) does
 # that. Keep it light: the small AMD shape only bursts for a while, and a
 # steady load used that up, so restarting the resolver took minutes instead
-# of one. @LOAD@ is filled in.
+# of one. @LOAD@ and @DIR@ are filled in.
 [Unit]
 Description=Keep this Always Free server above Oracle's idle line (10 min of prime numbers each hour)
 After=network-online.target
 
 [Service]
-ExecStart=/bin/sh -c 'while :; do /usr/bin/stress-ng --cpu 2 --cpu-method prime --cpu-load @LOAD@ --timeout 10m --quiet; sleep 50m; done'
+# keep-warm.sh skips the burst by itself once real use is high enough.
+ExecStart=@DIR@/keep-warm.sh @LOAD@
 # Lowest priority: the resolver always comes first.
 Nice=19
 CPUSchedulingPolicy=idle
