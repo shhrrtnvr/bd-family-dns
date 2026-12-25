@@ -23,6 +23,8 @@ Free resources are never charged.
    - www.family → server IPv4
    Never add a public record for check.family: it must exist only inside our
    resolver.
+   `scripts/cloudflare-records.py` adds them from the server once project.env
+   has the token (step 7); it never changes an existing record.
 6. Create a Cloudflare API token with "Zone → DNS → Edit" on that domain
    only. Caddy uses it to get the certificate.
 7. On the server: clone the repo into ~/bd-family-dns, copy
