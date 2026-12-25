@@ -36,5 +36,9 @@ fi
 
 export ADMIN_HASH REWRITES TLS_ENABLED CERT_PATH KEY_PATH
 envsubst '${DOMAIN} ${DNS_PORT} ${RATELIMIT} ${ADMIN_BIND} ${ADMIN_HASH} ${BD_LIST_URL} ${REWRITES} ${TLS_ENABLED} ${CERT_PATH} ${KEY_PATH}' \
-  < AdGuardHome.yaml.template > data/adguard/conf/AdGuardHome.yaml
+  < AdGuardHome.yaml.template > data/adguard/conf/.AdGuardHome.yaml.new
+# AdGuard Home (root in its container) rewrites and owns the file; replacing
+# it by rename works whatever its owner. It holds the admin password hash.
+chmod 600 data/adguard/conf/.AdGuardHome.yaml.new
+mv -f data/adguard/conf/.AdGuardHome.yaml.new data/adguard/conf/AdGuardHome.yaml
 echo "Wrote data/adguard/conf/AdGuardHome.yaml (TLS: $TLS_ENABLED)"
