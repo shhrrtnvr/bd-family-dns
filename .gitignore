@@ -1,6 +1,7 @@
 project.env
 server/data/
 site/profile/*.mobileconfig
+site/profile/*.reg
 site/config.js
 .shots/
 .deployed

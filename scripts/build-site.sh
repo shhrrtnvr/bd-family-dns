@@ -4,6 +4,8 @@
 # 2. site/profile/family-dns.mobileconfig (iPhone/iPad/Mac, Wi-Fi and mobile
 #    data), signed with the server's certificate when Caddy has one, so iOS
 #    shows "Verified" instead of a red "Unverified".
+# 3. site/profile/family-dns-windows.reg (+ -undo.reg): Chrome and Edge policy
+#    that turns on and locks our secure DNS on a Windows PC.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 set -a; source project.env; set +a
@@ -79,3 +81,16 @@ else
   cp "$tmp/profile.xml" "$OUT"
   echo "Wrote UNSIGNED $OUT (no public certificate yet; iOS will say Unverified)"
 fi
+
+# Windows: Chrome and Edge read these policies from the registry. "secure"
+# means no fallback to the normal DNS, and the setting is locked, so a child
+# can't switch it off in the browser. regedit wants UTF-16 with a BOM and CRLF.
+reg() { python3 -c "import sys; open(sys.argv[1],'wb').write(b'\xff\xfe'+sys.stdin.read().replace('\n','\r\n').encode('utf-16-le'))" "$1"; }
+keys='HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge'
+{ printf 'Windows Registry Editor Version 5.00\n'
+  for k in $keys; do printf '\n[%s]\n"DnsOverHttpsMode"="secure"\n"DnsOverHttpsTemplates"="https://dns.%s/dns-query"\n' "$k" "$DOMAIN"; done
+} | reg site/profile/family-dns-windows.reg
+{ printf 'Windows Registry Editor Version 5.00\n'
+  for k in $keys; do printf '\n[%s]\n"DnsOverHttpsMode"=-\n"DnsOverHttpsTemplates"=-\n' "$k"; done
+} | reg site/profile/family-dns-windows-undo.reg
+echo "Wrote site/profile/family-dns-windows.reg and -undo.reg"
