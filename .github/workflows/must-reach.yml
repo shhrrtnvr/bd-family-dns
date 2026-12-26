@@ -1,0 +1,33 @@
+name: Important sites check
+# Every day: every site in checks/must-reach.txt must open through the live
+# server. If any is blocked, open a GitHub issue (or add to the open one)
+# naming the site and the rule that blocks it.
+on:
+  schedule:
+    - cron: "47 21 * * *" # 03:47 in Dhaka, after the nightly list job
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [checks/**, scripts/check-must-reach.py]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -q dnsutils >/dev/null
+      - id: check
+        run: python3 scripts/check-must-reach.py 213.35.125.223 | tee report.md
+      - name: Open or update the issue
+        if: failure() && steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Important sites blocked"
+          echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> report.md
+          n=$(gh issue list --state open --search "\"$title\" in:title" --json number -q '.[0].number')
+          if [[ -n $n ]]; then gh issue comment "$n" --body-file report.md
+          else gh issue create --title "$title" --body-file report.md; fi
