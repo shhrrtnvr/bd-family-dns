@@ -9,10 +9,10 @@ window.ROUTERS = [
     altAddress: "192.168.0.1",
     checked: false,
     dns: [
-      "নতুন ধরনের পাতায়: <strong>Advanced → Network → DHCP Server</strong>",
-      "পুরনো নীল/সবুজ পাতায়: বাঁ দিকে <strong>DHCP → DHCP Settings</strong>",
+      "নতুন ধরনের পেজে: <strong>Advanced → Network → DHCP Server</strong>",
+      "পুরনো নীল/সবুজ পেজে: বাঁ দিকে <strong>DHCP → DHCP Settings</strong>",
     ],
-    ipv6: "<strong>Advanced → IPv6</strong>-এ গিয়ে IPv6 বন্ধ (Off) করুন। এই ঘর না থাকলে কিছু করার দরকার নেই।",
+    ipv6: "<strong>Advanced → IPv6</strong>-এ গিয়ে IPv6 বন্ধ (Off) করুন। এই অপশন না থাকলে কিছু করার দরকার নেই।",
   },
   {
     id: "tenda",
