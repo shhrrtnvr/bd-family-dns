@@ -75,7 +75,9 @@ def clean(host):
     return host if HOST.match(host) else None
 
 
-def evidence(text):
+def evidence(page):
+    """Betting words in the text a visitor reads (not in links or file names)."""
+    text = re.sub(r"(?is)<(script|style)\b.*?</\1>|<[^>]+>", " ", page)
     text = html.unescape(text).lower()
     return {w for w in WORDS if w in text}
 

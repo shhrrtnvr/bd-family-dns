@@ -11,7 +11,9 @@ REPO=shhrrtnvr/bd-family-dns
 log() { echo "$(date '+%d %b %H:%M:%S') $*"; }
 
 git fetch -q origin main || { log "fetch failed"; exit 0; }
-NEW=$(git rev-parse origin/main)
+# Newest commit that changes more than the blocklist. The daily list job's
+# commits get no CI run, and the server reads the list from GitHub anyway.
+NEW=$(git log -1 --format=%H origin/main -- . ':!blocklist')
 OLD=$(cat .deployed 2>/dev/null || true)
 [[ $NEW == "$OLD" ]] && exit 0
 
