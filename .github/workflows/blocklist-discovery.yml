@@ -1,0 +1,36 @@
+name: Find new betting sites
+# Every day: open the betting brands' own sites, find the mirror domains they
+# send people to, and add the ones that pass the checks straight to main.
+# The server reads the list from GitHub every 12 hours, so no deploy is
+# needed. A push made with GITHUB_TOKEN starts no other workflow, so the list
+# check runs here before the push. To undo a day: revert its commit.
+on:
+  schedule:
+    - cron: "17 20 * * *" # 02:17 in Dhaka
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: blocklist-discovery
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download top sites and HaGeZi gambling
+        run: |
+          curl -fsSL -o top.zip https://tranco-list.eu/top-1m.csv.zip && unzip -p top.zip > /tmp/top.csv
+          curl -fsSL -o /tmp/hagezi.txt https://adguardteam.github.io/HostlistsRegistry/assets/filter_47.txt
+      - run: python3 scripts/discover-betting.py --top /tmp/top.csv --hagezi /tmp/hagezi.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python3 scripts/check-blocklist.py --top /tmp/top.csv --hagezi /tmp/hagezi.txt
+      - name: Push
+        run: |
+          git diff --quiet && { echo "No new sites today"; exit 0; }
+          n=$(git diff -U0 blocklist/ | grep -c '^+||')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Blocklist: $n new betting mirror(s) found today" -m "Found by scripts/discover-betting.py. Revert this commit to undo."
+          git pull -q --rebase origin main && git push -q origin HEAD:main

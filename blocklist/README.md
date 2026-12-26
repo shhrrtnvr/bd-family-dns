@@ -11,6 +11,15 @@ AdGuard Home, Pi-hole (regex), NextDNS or Blocky.
 - AdGuard Home: Filters → DNS blocklists → Add → paste the raw URL of
   `bd-gambling.txt`.
 
+## Found automatically
+
+Every night a job (`.github/workflows/blocklist-discovery.yml`) opens the
+brands' own sites, follows where they send people, and collects the mirror
+domains they link to. A domain is added only if it is not blocked yet, is
+not one of the top 1 million websites, and its own page reads like a betting
+site. They go under "Found automatically", at most 50 a day, straight to
+main with no review. Each day is one commit: revert it to undo that day.
+
 ## Adding a site
 
 1. Open a pull request that adds one line to `bd-gambling.txt`.
