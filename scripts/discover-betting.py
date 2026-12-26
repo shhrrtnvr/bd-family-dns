@@ -43,7 +43,12 @@ WORDS = [
     "poker", "slots", "aviator", "teen patti", "crash game", "live casino",
     "free spins", "welcome bonus", "deposit bonus", "cricket betting",
     "ক্যাসিনো", "বেটিং", "বাজি", "জ্যাকপট", "স্লট",
+    # Chinese (Asian betting networks advertise to Bangladesh too). Written
+    # simplified; traditional pages are converted first, see TRAD.
+    "博彩", "赌场", "赌博", "投注", "百家乐", "老虎机", "真人娱乐", "体育博彩",
 ]
+# Traditional -> simplified for the characters above, so one word counts once.
+TRAD = str.maketrans("賭場樂機娛體", "赌场乐机娱体")
 ENOUGH = 3
 
 HOST = re.compile(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$")
@@ -78,7 +83,7 @@ def clean(host):
 def evidence(page):
     """Betting words in the text a visitor reads (not in links or file names)."""
     text = re.sub(r"(?is)<(script|style)\b.*?</\1>|<[^>]+>", " ", page)
-    text = html.unescape(text).lower()
+    text = html.unescape(text).lower().translate(TRAD)
     return {w for w in WORDS if w in text}
 
 
