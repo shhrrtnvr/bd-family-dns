@@ -13,6 +13,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -68,6 +69,14 @@ def main():
     sites = [l.strip() for l in SITES.read_text().splitlines() if l.strip() and not l.startswith("#")]
     with ThreadPoolExecutor(16) as ex:
         ours = dict(zip(sites, ex.map(lambda s: ask(server, s), sites)))
+    # Some sites' own DNS servers are slow; ask again before calling it a failure.
+    for _ in range(3):
+        slow = [s for s in sites if not ours[s]]
+        if not slow:
+            break
+        time.sleep(20)
+        for s in slow:
+            ours[s] = ask(server, s)
     bad = []
     for s in sites:
         if "0.0.0.0" in ours[s]:

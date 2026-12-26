@@ -9,6 +9,9 @@ on:
   push:
     branches: [main]
     paths: [checks/**, scripts/check-must-reach.py]
+defaults:
+  run:
+    shell: bash # pipefail, so a failed check is not hidden by tee
 permissions:
   contents: read
   issues: write
